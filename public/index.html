@@ -43,7 +43,8 @@
     @media(max-width:850px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.cols2{grid-template-columns:1fr}.chart-grid{grid-template-columns:1fr}.top{align-items:flex-start}.flow{max-width:650px;margin:auto}}
     @media(max-width:520px){body{padding:15px 11px 28px}.top{display:block}.top-right{justify-content:flex-start;margin-top:12px}.logo{width:45px;height:45px}.metric{padding:14px;min-height:119px}.metric-icon{width:34px;height:34px}.grid4{gap:9px}.metric-value{font-size:27px}.panel{padding:15px;border-radius:16px}.panel-title{font-size:16px}.grid-state{gap:13px;min-height:112px}.state-mark{width:65px;height:65px;font-size:34px;border-width:6px}.state-name{font-size:23px}.flow{grid-template-columns:1fr 28px 1fr 28px 1fr;gap:0}.flow-symbol{font-size:27px}.flow-center{width:50px;height:50px;font-size:12px}.flow-node strong{font-size:16px}.flow-node small{font-size:11px}.arrow{font-size:19px}.flow-extra{gap:12px}.range button{padding:7px 12px}.stats3{gap:5px}.stat strong{font-size:22px}}
 
-    .push-button{border:1px solid #3977b8;background:#173b61;color:#eef7ff;border-radius:999px;padding:9px 13px;font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}.push-button:disabled{opacity:.65;cursor:default}.yasno-meta{display:flex;flex-wrap:wrap;gap:8px 14px;color:var(--muted);font-size:12px;margin-top:-4px;margin-bottom:16px}
+    .push-button{border:1px solid #3977b8;background:#173b61;color:#eef7ff;border-radius:999px;padding:9px 13px;font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}.push-button:disabled{opacity:.65;cursor:default}.yasno-switch{display:flex;gap:8px;margin:12px 0 14px}.yasno-switch button{flex:1;min-height:38px;border:1px solid #344761;background:#17263b;color:#c8d5e5;border-radius:9px;padding:8px 10px;font:600 12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}.yasno-switch button.active{background:#24466b;border-color:#4c8ac5;color:#fff}.yasno-switch button:disabled{opacity:.6;cursor:default}
+    .yasno-meta{display:flex;flex-wrap:wrap;gap:8px 14px;color:var(--muted);font-size:12px;margin-top:-4px;margin-bottom:16px}
     .yasno-days{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     .yasno-day{background:#111d30;border:1px solid #293a55;border-radius:13px;padding:13px}
     .yasno-day-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}
@@ -114,7 +115,11 @@
   </section>
   <section class="panel" id="yasno-panel">
     <div class="panel-title"><span class="ico">⚡</span> Графік відключень YASNO</div>
-    <div class="yasno-meta"><span>Академіка Заболотного, 56–58 · Київ</span><span id="yasno-group">Група — перевіряємо адресу…</span><span id="yasno-updated">Оновлюємо графік…</span></div>
+    <div class="yasno-switch" role="group" aria-label="Вибір адреси графіка">
+      <button type="button" class="active" data-yasno-address="combined">Будинки 56–58</button>
+      <button type="button" data-yasno-address="house58">Окремо будинок 58</button>
+    </div>
+    <div class="yasno-meta"><span id="yasno-address-label">Академіка Заболотного, 56–58 · Київ</span><span id="yasno-group">Група — перевіряємо адресу…</span><span id="yasno-updated">Оновлюємо графік…</span></div>
     <div class="yasno-days" id="yasno-days"><div class="empty">Завантажуємо графік відключень…</div></div>
     <div class="yasno-status" id="yasno-current">Перевіряємо поточний статус…</div>
     <div class="yasno-legend"><span><i style="background:#32c987"></i>Світло за графіком є</span><span><i style="background:#f06b76"></i>Планове відключення</span></div>
@@ -128,6 +133,8 @@ let currentRange = "24h";
 let runtimeBaseHours = null;
 let runtimeBaseAt = null;
 let historyData = {samples:[],events:[]};
+let currentYasnoAddress = "combined";
+let yasnoScheduleData = null;
 
 function fmtHours(value){
   if(value == null || !Number.isFinite(Number(value))) return "—";
@@ -294,29 +301,44 @@ function yasnoRenderDay(label, day){
   }).join("");
   return '<div class="yasno-day"><div class="yasno-day-head"><strong>'+label+'</strong><span>'+date+'</span></div><div class="yasno-timeline">'+timeline+'</div><div class="yasno-intervals">'+chips+'</div></div>';
 }
-function renderyasnoSchedule(data){
+function renderSelectedYasnoSchedule(){
+  if(!yasnoScheduleData)return;
+  const schedule=yasnoScheduleData.schedules?.[currentYasnoAddress];
   const groupLabel=el("yasno-group");
-  if(groupLabel)groupLabel.textContent="Група "+(data.group||"невідома")+" · за адресою YASNO";
-  const days=el("yasno-days");
-  days.innerHTML=yasnoRenderDay("Сьогодні",data.today)+yasnoRenderDay("Завтра",data.tomorrow);
-  el("yasno-updated").textContent=(data.updatedOn
-    ?"Дані YASNO: "+new Date(data.updatedOn).toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})
-    :"Час публікації YASNO невідомий")+(data.checkedAt
-    ?" · перевірено: "+new Date(data.checkedAt).toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"})
+  const addressLabel=currentYasnoAddress==="combined"?"56–58":"58";
+  const metaAddress=el("yasno-address-label");
+  if(metaAddress)metaAddress.textContent="Академіка Заболотного, "+addressLabel+" · Київ";
+  document.querySelectorAll("[data-yasno-address]").forEach(button=>{
+    button.classList.toggle("active",button.dataset.yasnoAddress===currentYasnoAddress);
+  });
+  if(!schedule?.ok){
+    if(groupLabel)groupLabel.textContent="Групу не визначено";
+    el("yasno-days").innerHTML='<div class="empty error">'+String(schedule?.error||"Не вдалося отримати графік для цієї адреси.").replace(/[<>]/g,"")+'</div>';
+    el("yasno-updated").textContent="Перевірте адресу в довіднику YASNO";
+    el("yasno-current").className="yasno-status";
+    el("yasno-current").textContent="Для цієї адреси поки немає підтверджених даних.";
+    return;
+  }
+  if(groupLabel)groupLabel.textContent="Група "+(schedule.group||"невідома")+" · за адресою YASNO";
+  el("yasno-days").innerHTML=yasnoRenderDay("Сьогодні",schedule.today)+yasnoRenderDay("Завтра",schedule.tomorrow);
+  el("yasno-updated").textContent=(schedule.updatedOn
+    ?"Дані YASNO: "+new Date(schedule.updatedOn).toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})
+    :"Час публікації YASNO невідомий")+(yasnoScheduleData.checkedAt
+    ?" · перевірено: "+new Date(yasnoScheduleData.checkedAt).toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"})
     :"");
   const now=new Date();
   const kyivParts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Kyiv",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now);
   const part=name=>Number(kyivParts.find(p=>p.type===name)?.value||0);
   const minute=part("hour")*60+part("minute");
-  const todaySlots=data.today?.slots||[];
+  const todaySlots=schedule.today?.slots||[];
   const current=todaySlots.find(slot=>minute>=slot.start&&minute<slot.end);
   const status=el("yasno-current");
-  if(data.today?.status==="EmergencyShutdowns"){
+  if(schedule.today?.status==="EmergencyShutdowns"){
     status.className="yasno-status emergency";
     status.textContent="⚠️ YASNO повідомляє про аварійне відключення. Плановий графік тимчасово не діє.";
     return;
   }
-  if(data.today?.status==="WaitingForSchedule"){
+  if(schedule.today?.status==="WaitingForSchedule"){
     status.className="yasno-status";
     status.textContent="YASNO ще не опублікував графік на сьогодні.";
     return;
@@ -327,6 +349,10 @@ function renderyasnoSchedule(data){
   status.className="yasno-status "+(isOff?"off":"on");
   status.textContent=(isOff?"За графіком зараз планове відключення":"За графіком зараз електропостачання має бути")+
     (next?" · наступна зміна о "+yasnoTime(current.end):" · до кінця доби");
+}
+function renderyasnoSchedule(data){
+  yasnoScheduleData=data;
+  renderSelectedYasnoSchedule();
 }
 async function refreshyasnoSchedule(){
   try{
@@ -339,6 +365,7 @@ async function refreshyasnoSchedule(){
     el("yasno-current").textContent="Графік тимчасово недоступний.";
   }
 }
+
 async function refreshStatus(){
   try{
     const response=await fetch("/api/status",{cache:"no-store"});
@@ -363,6 +390,15 @@ async function refreshHistory(range){
     el("power-chart").innerHTML='<div class="chart-empty error">Не вдалося завантажити графік</div>';
   }
 }
+document.querySelectorAll("[data-yasno-address]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    const nextAddress=button.dataset.yasnoAddress;
+    if(currentYasnoAddress===nextAddress)return;
+    currentYasnoAddress=nextAddress;
+    renderSelectedYasnoSchedule();
+  });
+});
+
 document.querySelectorAll("[data-range]").forEach(button=>{
   button.addEventListener("click",()=>{
     if(currentRange===button.dataset.range)return;

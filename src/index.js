@@ -3,7 +3,7 @@ import { buildPushPayload } from "@block65/webcrypto-web-push";
 const BASE_URL_DEFAULT = "https://eu1-developer.deyecloud.com";
 const CACHE_KEY = "latest";
 const CACHE_MAX_AGE_MS = 4 * 60 * 1000;
-let yasnoAddressGroupCache = null;
+let yasnoAddressGroupCache = {};
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -677,10 +677,11 @@ async function yasnoAddressGet(path, params) {
   return payload;
 }
 
-async function fetchYasnoAddressGroup() {
-  if (yasnoAddressGroupCache && Date.now() - yasnoAddressGroupCache.checkedAt < 60 * 60 * 1000) {
-    return yasnoAddressGroupCache;
-  }
+async function fetchYasnoAddressGroup(target = "56-58") {
+  const cacheKey = target === "58" ? "house58" : "combined";
+  const cached = yasnoAddressGroupCache[cacheKey];
+  if (cached && Date.now() - cached.checkedAt < 60 * 60 * 1000) return cached;
+
   const base = { regionId: "25", dsoId: "902" };
   const streetTerms = ["Заболотного", "Академіка Заболотного", "Академіка"];
   let streetChoices = [];
@@ -693,21 +694,22 @@ async function fetchYasnoAddressGroup() {
     });
     if (!match) continue;
 
-    const houseQueries = ["56-58", "56–58", "56", "58"];
+    const houseQueries = target === "58" ? ["58"] : ["56-58", "56–58", "56", "58"];
     let houses = [];
     let house = null;
     for (const houseQuery of houseQueries) {
       const found = await yasnoAddressGet("houses", { ...base, streetId: match.id, query: houseQuery });
       houses = houses.concat(found);
       house = found.find(item => {
-        const value = String(item?.value || "").trim().replace(/[–—]/g, "-").replace(/\s+/g, "");
-        return /^56-58(?:$|[А-ЯA-Z])/i.test(value) && item?.id !== undefined && item?.id !== null && String(item.id).trim() !== "";
+        const value = String(item?.value || "").trim().replace(/[–—]/g, "-").replace(/\\s+/g, "");
+        const matches = target === "58" ? value === "58" : /^56-58(?:$|[А-ЯA-Z])/i.test(value);
+        return matches && item?.id !== undefined && item?.id !== null && String(item.id).trim() !== "";
       });
       if (house) break;
     }
     if (!house) {
       const examples = houses.slice(0, 10).map(item => String(item?.value || "")).filter(Boolean).join("; ");
-      throw new Error("YASNO address directory: house range 56-58 was not found for street " + String(match.value || match.id) + (examples ? ". Returned houses: " + examples : ""));
+      throw new Error("YASNO address directory: house " + target + " was not found for street " + String(match.value || match.id) + (examples ? ". Returned houses: " + examples : ""));
     }
 
     const groupUrl = new URL("https://app.yasno.ua/api/blackout-service/public/shutdowns/addresses/v2/group");
@@ -717,26 +719,32 @@ async function fetchYasnoAddressGroup() {
     const response = await fetch(groupUrl.toString(), {
       headers: { "Accept": "application/json", "Cache-Control": "no-cache, no-store" }
     });
-    if (!response.ok) throw new Error(`YASNO address group lookup failed: HTTP ${response.status}`);
+    if (!response.ok) throw new Error(`YASNO address group lookup failed for house ${target}: HTTP ${response.status}`);
     const resultGroup = await response.json();
     if (!Number.isInteger(resultGroup?.group) || !Number.isInteger(resultGroup?.subgroup)) {
-      throw new Error("YASNO address directory returned no valid group for house range 56-58");
+      throw new Error("YASNO address directory returned no valid group for house " + target);
     }
-    yasnoAddressGroupCache = {
+    const resolved = {
       group: `${resultGroup.group}.${resultGroup.subgroup}`,
       street: match.value,
       house: house.value,
       checkedAt: Date.now(),
       source: "YASNO address directory"
     };
-    return yasnoAddressGroupCache;
+    yasnoAddressGroupCache[cacheKey] = resolved;
+    return resolved;
   }
   const examples = streetChoices.slice(0, 8).map(item => String(item?.value || "")).filter(Boolean).join("; ");
   throw new Error("YASNO address directory: street not found. Returned examples: " + (examples || "no matching street results"));
 }
+
 async function fetchYasnoSchedule() {
-  // Resolve the address group directly from the YASNO address directory.
-  const addressGroup = await fetchYasnoAddressGroup();
+  const [combinedResult, house58Result] = await Promise.allSettled([
+    fetchYasnoAddressGroup("56-58"),
+    fetchYasnoAddressGroup("58")
+  ]);
+  if (combinedResult.status !== "fulfilled") throw combinedResult.reason;
+
   const url = new URL("https://app.yasno.ua/api/blackout-service/public/shutdowns/regions/25/dsos/902/planned-outages");
   url.searchParams.set("_refresh", String(Date.now()));
   const response = await fetch(url.toString(), {
@@ -748,17 +756,34 @@ async function fetchYasnoSchedule() {
   });
   if (!response.ok) throw new Error(`YASNO schedule request failed: HTTP ${response.status}`);
   const data = await response.json();
-  const group = data[addressGroup.group];
-  if (!group) throw new Error(`Schedule for YASNO address group ${addressGroup.group} was not found.`);
+
+  const makeSchedule = (addressGroup, address) => {
+    const group = data[addressGroup.group];
+    if (!group) return { ok: false, error: `Графік YASNO для групи ${addressGroup.group} не знайдено.`, group: addressGroup.group, address };
+    return {
+      ok: true,
+      group: addressGroup.group,
+      groupSource: addressGroup.source,
+      groupCheckedAt: addressGroup.checkedAt,
+      address,
+      today: group.today || null,
+      tomorrow: group.tomorrow || null,
+      updatedOn: group.updatedOn || null
+    };
+  };
+
+  const schedules = {
+    combined: makeSchedule(combinedResult.value, "м. Київ, вул. Академіка Заболотного, 56–58 (ввід 1)")
+  };
+  if (house58Result.status === "fulfilled") {
+    schedules.house58 = makeSchedule(house58Result.value, "м. Київ, вул. Академіка Заболотного, 58 (ввід 1)");
+  } else {
+    schedules.house58 = { ok: false, error: house58Result.reason?.message || "Не вдалося визначити групу YASNO для будинку 58." };
+  }
+
   return {
     ok: true,
-    group: addressGroup.group,
-    groupSource: addressGroup.source,
-    groupCheckedAt: addressGroup.checkedAt,
-    address: "м. Київ, вул. Академіка Заболотного, 56–58 (ввід 1)",
-    today: group.today || null,
-    tomorrow: group.tomorrow || null,
-    updatedOn: group.updatedOn || null,
+    schedules,
     checkedAt: Date.now(),
     source: "YASNO public outage schedule"
   };

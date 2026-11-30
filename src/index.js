@@ -701,7 +701,7 @@ async function fetchYasnoAddressGroup(target = "56-58") {
       const found = await yasnoAddressGet("houses", { ...base, streetId: match.id, query: houseQuery });
       houses = houses.concat(found);
       house = found.find(item => {
-        const value = String(item?.value || "").trim().replace(/[–—]/g, "-").replace(/\\s+/g, "");
+        const value = String(item?.value || "").trim().replace(/[–—]/g, "-").replace(/\s+/g, "");
         const matches = target === "58" ? value === "58" : /^56-58(?:$|[А-ЯA-Z])/i.test(value);
         return matches && item?.id !== undefined && item?.id !== null && String(item.id).trim() !== "";
       });

@@ -89,6 +89,22 @@
     .stat{background:#10263a;border-color:#29485b}
     .event{border-color:#294357}
     .push-button{border-color:#3d8d85;background:linear-gradient(145deg,#185b54,#17445a)}
+
+    /* Додаткові святкові деталі */
+    body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.18;background-image:radial-gradient(3px 3px at 42px 58px,#d9f5ff 98%,transparent),radial-gradient(2px 2px at 138px 188px,#fff 98%,transparent),radial-gradient(2px 2px at 258px 118px,#bcecff 98%,transparent);background-size:360px 260px;animation:winter-snow 34s linear infinite reverse}
+    .winter-banner{position:relative;isolation:isolate;display:flex;align-items:center;gap:16px;min-height:94px;margin:-5px 0 18px;padding:16px 20px;overflow:hidden;border:1px solid #3b6878;border-radius:19px;background:linear-gradient(105deg,#123b4b 0%,#17465a 48%,#172d49 100%);box-shadow:0 12px 32px #0003,inset 0 1px #ffffff18}
+    .winter-banner::before{content:"";position:absolute;z-index:-1;width:230px;height:230px;right:8%;top:-155px;border-radius:50%;background:#8bdfff2b;filter:blur(22px)}
+    .winter-banner-art{display:flex;align-items:center;gap:9px;flex:none;font-size:25px;text-shadow:0 0 16px #a8eaff80}
+    .winter-banner-art span:nth-child(2){font-size:38px;filter:drop-shadow(0 5px 9px #0005)}
+    .winter-banner-copy{display:grid;gap:5px}.winter-banner-copy strong{font-size:17px;letter-spacing:.1px;color:#f2fbff}.winter-banner-copy span{font-size:13px;color:#c2e2ee}
+    .winter-banner-stars{margin-left:auto;color:#d8f4ff;font-size:19px;white-space:nowrap;text-shadow:0 0 14px #a9eaff}
+    .metric{overflow:hidden}.metric::after{content:"❄";position:absolute;right:13px;bottom:4px;color:#c4ecff;opacity:.10;font-size:54px;pointer-events:none;transform:rotate(-12deg)}
+    .panel{position:relative}
+    .panel-title .ico{text-shadow:0 0 12px #72c8ff55}
+    .season-tag{box-shadow:0 0 14px #72c8ff20}
+    @media(max-width:520px){.winter-banner{min-height:82px;margin:-3px 0 14px;padding:12px 13px;gap:10px;border-radius:16px}.winter-banner-art{gap:3px;font-size:18px}.winter-banner-art span:nth-child(2){font-size:29px}.winter-banner-copy strong{font-size:14px}.winter-banner-copy span{font-size:11px;line-height:1.35}.winter-banner-stars{font-size:14px}}
+    @media(prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+
     @media(prefers-reduced-motion:reduce){body::before{animation:none}}
   </style>
 </head>
@@ -97,6 +113,12 @@
     <div class="brand"><div class="logo">ϟ</div><div><h1>Deye Monitor</h1><div class="subtitle">Ваш домашній енергетичний помічник <span class="season-tag">❄ Зимовий режим</span></div></div></div>
     <div class="top-right"><span class="live" id="live">● Підключення</span><span class="pill updated" id="updated">Оновлюємо дані…</span><button class="push-button" id="push-enable" type="button">🔔 Увімкнути сповіщення</button></div>
   </header>
+
+  <section class="winter-banner" aria-label="Зимове оформлення">
+    <div class="winter-banner-art" aria-hidden="true"><span>❄</span><span>🎄</span><span>❄</span></div>
+    <div class="winter-banner-copy"><strong>Зимова енергія під контролем</strong><span>Нехай у домі буде світло, тепло та затишок ✨</span></div>
+    <div class="winter-banner-stars" aria-hidden="true">✦　❄　✧</div>
+  </section>
 
   <section class="grid4">
     <article class="metric"><div class="metric-top"><div class="metric-icon">▣</div><div><div class="metric-value" id="soc">—%</div><div class="metric-label">Заряд акумулятора</div></div></div><div class="bar"><i id="socbar"></i></div></article>

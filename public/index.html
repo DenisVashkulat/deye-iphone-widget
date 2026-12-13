@@ -105,6 +105,49 @@
     @media(max-width:520px){.winter-banner{min-height:82px;margin:-3px 0 14px;padding:12px 13px;gap:10px;border-radius:16px}.winter-banner-art{gap:3px;font-size:18px}.winter-banner-art span:nth-child(2){font-size:29px}.winter-banner-copy strong{font-size:14px}.winter-banner-copy span{font-size:11px;line-height:1.35}.winter-banner-stars{font-size:14px}}
     @media(prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
 
+
+    /* Святковий центр графіків YASNO */
+    .yasno-panel{overflow:hidden;border-color:#397080;background:linear-gradient(145deg,#153b4b 0%,#102b40 38%,#102238 100%);box-shadow:0 16px 38px #0004,0 0 28px #63d8ce12,inset 0 1px #ffffff12}
+    .yasno-garland{text-align:center;color:#c4efff;font-size:17px;letter-spacing:3px;padding:0 0 11px;text-shadow:0 0 13px #a4eaff;opacity:.9}
+    .yasno-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .yasno-heading .panel-title{margin-bottom:5px;flex-wrap:wrap}
+    .yasno-intro{color:#b9d5df;font-size:12px;margin:0 0 5px 31px}
+    .yasno-winter-tag{font-size:10px;font-weight:700;color:#c8f5ee;border:1px solid #4a958e;background:#164b50;border-radius:999px;padding:4px 8px;white-space:nowrap}
+    .yasno-snowflake{font-size:45px;color:#a8e5ff;text-shadow:0 0 22px #8bdfff;animation:yasno-turn 18s linear infinite}
+    @keyframes yasno-turn{to{transform:rotate(360deg)}}
+    .yasno-panel .yasno-switch{margin-top:15px}
+    .yasno-panel .yasno-switch button{min-height:43px;background:#17384a;border-color:#3a6273}
+    .yasno-panel .yasno-switch button.active{background:linear-gradient(135deg,#176c70,#1b5573);border-color:#77d9cf;box-shadow:0 0 18px #53d6c32b}
+    .yasno-now-card{display:flex;align-items:center;gap:13px;padding:14px 15px;margin:4px 0 13px;border:1px solid #3b7180;border-radius:15px;background:linear-gradient(110deg,#173e50,#173448);box-shadow:inset 0 1px #ffffff0c}
+    .yasno-now-icon{width:43px;height:43px;flex:none;display:grid;place-items:center;border-radius:14px;background:#225b63;color:#ffe39a;font-size:24px;box-shadow:0 0 19px #75d9cf22}
+    .yasno-now-copy{min-width:0;flex:1}
+    .yasno-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.1px;color:#a9d8df}
+    .yasno-now-card .yasno-status{margin:4px 0 0;padding:0;border:0;background:transparent;font-size:14px;font-weight:750;color:#f2fbff}
+    .yasno-now-card .yasno-status.off{color:#ffabb2}.yasno-now-card .yasno-status.on{color:#9aefd0}
+    .yasno-now-card .yasno-status.emergency{color:#ffabb2}
+    .yasno-next{font-size:11px;color:#b6d0dc;margin-top:5px;line-height:1.4}
+    .yasno-progress-wrap{padding:0 2px 15px}
+    .yasno-progress-label{display:flex;justify-content:space-between;gap:10px;color:#aac6d3;font-size:11px;margin-bottom:7px}
+    .yasno-progress{height:7px;border-radius:99px;background:#29485a;overflow:hidden}
+    .yasno-progress i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#56c9a6,#9cebd3);transition:width .4s}
+    .yasno-days{gap:12px}
+    .yasno-day{background:linear-gradient(145deg,#17374a,#112b3d);border-color:#34576a;box-shadow:inset 0 1px #ffffff08}
+    .yasno-day-head strong{color:#e9f8ff}
+    .yasno-day-head span{color:#a9c8d5}
+    .yasno-timeline{height:16px;background:#2b495a;box-shadow:inset 0 1px 3px #0005}
+    .yasno-slot{position:relative}
+    .yasno-slot.off{background:linear-gradient(180deg,#ff8991,#d95368)}
+    .yasno-slot.on{background:linear-gradient(180deg,#72e2b8,#249e7c)}
+    .yasno-chip{border:1px solid #36566a;background:#1c4053}
+    .yasno-chip.off{background:#542b3a;border-color:#874554;color:#ffd1d5}
+    .yasno-chip.on{background:#174a43;border-color:#327866;color:#b9f5dc}
+    .yasno-emergency{background:linear-gradient(145deg,#4a2634,#301e2d);border-color:#a44d60}
+    .yasno-footnote{border-top:1px solid #315267;margin-top:14px;padding-top:11px;color:#a9c5d2;font-size:11px;line-height:1.45}
+    .yasno-panel .yasno-meta{color:#b3ccd8}
+    .yasno-panel .yasno-meta span{background:#15364a;border:1px solid #31576b;border-radius:8px;padding:5px 8px}
+    @media(max-width:520px){.yasno-heading .panel-title{font-size:15px;gap:7px}.yasno-intro{margin-left:27px;font-size:11px}.yasno-snowflake{font-size:34px}.yasno-now-card{padding:12px;gap:10px}.yasno-now-icon{width:38px;height:38px}.yasno-panel .yasno-switch button{font-size:11px;padding:7px 5px}.yasno-garland{font-size:14px}}
+    @media(prefers-reduced-motion:reduce){.yasno-snowflake{animation:none}}
+
     @media(prefers-reduced-motion:reduce){body::before{animation:none}}
   </style>
 </head>
@@ -165,16 +208,26 @@
     <div class="panel-title"><span class="ico">♧</span> Останні події</div>
     <div class="event-list" id="event-list"><div class="empty">Поки немає подій</div></div>
   </section>
-  <section class="panel" id="yasno-panel">
-    <div class="panel-title"><span class="ico">⚡</span> Графік відключень YASNO</div>
+  <section class="panel yasno-panel" id="yasno-panel">
+    <div class="yasno-garland" aria-hidden="true">✦　❄　✧　🎄　✧　❄　✦</div>
+    <div class="yasno-heading">
+      <div><div class="panel-title"><span class="ico">⚡</span> Графік відключень YASNO <span class="yasno-winter-tag">❄ Зимовий контроль</span></div>
+      <div class="yasno-intro">Планові інтервали для вашої адреси — сьогодні та завтра</div></div>
+      <div class="yasno-snowflake" aria-hidden="true">❄</div>
+    </div>
     <div class="yasno-switch" role="group" aria-label="Вибір адреси графіка">
       <button type="button" class="active" data-yasno-address="combined">Будинки 56–58</button>
       <button type="button" data-yasno-address="house58">Окремо будинок 58</button>
     </div>
     <div class="yasno-meta"><span id="yasno-address-label">Академіка Заболотного, 56–58 · Київ</span><span id="yasno-group">Група — перевіряємо адресу…</span><span id="yasno-updated">Оновлюємо графік…</span></div>
+    <div class="yasno-now-card">
+      <div class="yasno-now-icon" aria-hidden="true">☀</div>
+      <div class="yasno-now-copy"><span class="yasno-eyebrow">ЗАРАЗ ЗА ГРАФІКОМ</span><div class="yasno-status" id="yasno-current">Перевіряємо поточний статус…</div><div class="yasno-next" id="yasno-next-change">Очікуємо дані про наступну зміну</div></div>
+    </div>
+    <div class="yasno-progress-wrap"><div class="yasno-progress-label"><span>Поточний інтервал</span><span id="yasno-progress-time">—</span></div><div class="yasno-progress"><i id="yasno-progress-fill"></i></div></div>
     <div class="yasno-days" id="yasno-days"><div class="empty">Завантажуємо графік відключень…</div></div>
-    <div class="yasno-status" id="yasno-current">Перевіряємо поточний статус…</div>
-    <div class="yasno-legend"><span><i style="background:#32c987"></i>Світло за графіком є</span><span><i style="background:#f06b76"></i>Планове відключення</span></div>
+    <div class="yasno-legend"><span><i style="background:#32c987"></i>Світло за графіком є</span><span><i style="background:#f06b76"></i>Планове відключення</span><span><i style="background:#a9c9dc"></i>Дані ще очікуються</span></div>
+    <div class="yasno-footnote">ⓘ Графік YASNO є плановим. Фактичний стан електромережі визначається інвертором Deye.</div>
   </section>
 
 </main>
@@ -395,12 +448,18 @@ function renderSelectedYasnoSchedule(){
     status.textContent="YASNO ще не опублікував графік на сьогодні.";
     return;
   }
-  if(!current){status.className="yasno-status";status.textContent="Поточний інтервал не визначений. Перевірте оновлення графіка.";return;}
+  const nextLabel=el("yasno-next-change"),progress=el("yasno-progress-fill"),progressTime=el("yasno-progress-time");
+  if(!current){status.className="yasno-status";status.textContent="Поточний інтервал не визначений. Перевірте оновлення графіка.";if(nextLabel)nextLabel.textContent="Не вдалося визначити наступну зміну";if(progress)progress.style.width="0%";if(progressTime)progressTime.textContent="—";return;}
   const isOff=current.type==="Definite";
   const next=todaySlots.find(slot=>slot.start>=current.end);
   status.className="yasno-status "+(isOff?"off":"on");
-  status.textContent=(isOff?"За графіком зараз планове відключення":"За графіком зараз електропостачання має бути")+
-    (next?" · наступна зміна о "+yasnoTime(current.end):" · до кінця доби");
+  status.textContent=isOff?"⚡ За графіком зараз планове відключення":"✓ За графіком зараз електропостачання має бути";
+  const duration=Math.max(1,current.end-current.start),elapsed=Math.max(0,Math.min(duration,minute-current.start));
+  if(progress)progress.style.width=(elapsed/duration*100).toFixed(1)+"%";
+  if(progressTime)progressTime.textContent=yasnoTime(current.start)+"–"+yasnoTime(current.end);
+  if(nextLabel)nextLabel.textContent=next
+    ?"Наступна зміна о "+yasnoTime(current.end)+" · через "+Math.floor((current.end-minute)/60)+" год "+String((current.end-minute)%60).padStart(2,"0")+" хв"
+    :"Поточний інтервал діє до кінця доби";
 }
 function renderyasnoSchedule(data){
   yasnoScheduleData=data;
